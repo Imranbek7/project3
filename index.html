@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Musiqa Playlist Menejeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 min-h-screen p-6 text-white">
+
+  <div class="max-w-3xl mx-auto">
+    <!-- Title -->
+    <h1 class="text-3xl font-bold mb-6">🎵 Musiqa Playlist Menejeri</h1>
+
+    <!-- Create Playlist -->
+    <div class="bg-white text-gray-800 rounded-2xl shadow-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">📌 Playlist yaratish</h2>
+      <div class="flex gap-2">
+        <input id="playlistName" type="text" placeholder="Playlist nomi..."
+          class="w-full p-2 rounded-lg border border-gray-300 focus:ring focus:ring-indigo-400">
+        <button onclick="createPlaylist()"
+          class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">➕ Yaratish</button>
+      </div>
+    </div>
+
+    <!-- Search Songs -->
+    <div class="bg-white text-gray-800 rounded-2xl shadow-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">🔍 Qo'shiq qidirish</h2>
+      <div class="flex gap-2">
+        <input id="songSearch" type="text" placeholder="Qo'shiq nomi..."
+          class="w-full p-2 rounded-lg border border-gray-300 focus:ring focus:ring-indigo-400">
+        <button onclick="searchSong()"
+          class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Qidirish</button>
+      </div>
+      <ul id="searchResults" class="mt-4 space-y-2"></ul>
+    </div>
+
+    <!-- Mood Filter -->
+    <div class="bg-white text-gray-800 rounded-2xl shadow-xl p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">😊 Mood bo'yicha</h2>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="filterMood('happy')" class="px-4 py-2 rounded-full bg-yellow-400 hover:bg-yellow-500">Happy</button>
+        <button onclick="filterMood('sad')" class="px-4 py-2 rounded-full bg-blue-400 hover:bg-blue-500">Sad</button>
+        <button onclick="filterMood('relax')" class="px-4 py-2 rounded-full bg-green-400 hover:bg-green-500">Relax</button>
+        <button onclick="filterMood('workout')" class="px-4 py-2 rounded-full bg-red-400 hover:bg-red-500">Workout</button>
+      </div>
+    </div>
+
+    <!-- Playlists -->
+    <div class="bg-white text-gray-800 rounded-2xl shadow-xl p-6">
+      <h2 class="text-xl font-semibold mb-4">📂 Playlists</h2>
+      <ul id="playlists" class="space-y-3"></ul>
+    </div>
+  </div>
+
+  <script>
+    let playlists = JSON.parse(localStorage.getItem("playlists")) || [];
+
+    function createPlaylist() {
+      const name = document.getElementById("playlistName").value.trim();
+      if (!name) return alert("Playlist nomini kiriting!");
+      playlists.push({ name, songs: [] });
+      localStorage.setItem("playlists", JSON.stringify(playlists));
+      document.getElementById("playlistName").value = "";
+      renderPlaylists();
+    }
+
+    function searchSong() {
+      const query = document.getElementById("songSearch").value.trim();
+      if (!query) return;
+
+      // Fake search results (instead of Spotify API)
+      const results = [
+        { title: "Happy Song", mood: "happy" },
+        { title: "Sad Vibes", mood: "sad" },
+        { title: "Relax Chill", mood: "relax" },
+        { title: "Workout Pump", mood: "workout" }
+      ].filter(s => s.title.toLowerCase().includes(query.toLowerCase()));
+
+      const list = document.getElementById("searchResults");
+      list.innerHTML = "";
+      results.forEach(song => {
+        const li = document.createElement("li");
+        li.className = "p-2 bg-gray-100 rounded flex justify-between items-center";
+        li.innerHTML = `
+          <span>${song.title} <small class="text-gray-500">(${song.mood})</small></span>
+          <button onclick="addSong('${song.title}','${song.mood}')" 
+            class="px-3 py-1 bg-indigo-500 text-white rounded hover:bg-indigo-600">➕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addSong(title, mood) {
+      if (playlists.length === 0) return alert("Avval playlist yarating!");
+      playlists[0].songs.push({ title, mood }); // add to first playlist
+      localStorage.setItem("playlists", JSON.stringify(playlists));
+      renderPlaylists();
+    }
+
+    function filterMood(mood) {
+      const filtered = playlists[0]?.songs.filter(s => s.mood === mood) || [];
+      alert("Topilgan qo'shiqlar: " + filtered.map(s => s.title).join(", "));
+    }
+
+    function renderPlaylists() {
+      const list = document.getElementById("playlists");
+      list.innerHTML = "";
+      playlists.forEach(pl => {
+        const li = document.createElement("li");
+        li.className = "p-3 bg-gray-100 rounded-lg";
+        li.innerHTML = `<strong>${pl.name}</strong><br>
+          ${pl.songs.map(s => `🎵 ${s.title} (${s.mood})`).join("<br>") || "🚫 Qo'shiq yo'q"}`;
+        list.appendChild(li);
+      });
+    }
+
+    renderPlaylists();
+  </script>
+</body>
+</html>
